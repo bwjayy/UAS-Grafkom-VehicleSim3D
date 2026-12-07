@@ -14,8 +14,8 @@ Kanvas berjalan pada ukuran `1000 x 600` piksel dengan renderer `P3D`.
 
 | Tombol | Fungsi |
 | :--- | :--- |
-| `D` atau Panah Kanan | Gas (maju, mengurangi bensin) |
-| `A` atau Panah Kiri | Rem atau mundur (mengurangi bensin) |
+| `D` | Gas (maju, mengurangi bensin) |
+| `A` | Rem atau mundur (mengurangi bensin) |
 | `L` | Menyalakan atau mematikan lampu depan |
 | `C` | Mengganti mode kamera (Belakang, Samping, Atas) |
 | `R` | Mengatur ulang posisi mobil, jarak, bensin (100%), dan kamera |

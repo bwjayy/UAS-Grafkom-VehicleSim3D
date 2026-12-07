@@ -153,10 +153,10 @@ String getCameraLabel() {
 }
 
 void keyPressed() {
-  if (key == 'd' || key == 'D' || (key == CODED && keyCode == RIGHT)) {
+  if (key == 'd' || key == 'D') {
     gasPressed = true;
   }
-  if (key == 'a' || key == 'A' || (key == CODED && keyCode == LEFT)) {
+  if (key == 'a' || key == 'A') {
     brakePressed = true;
   }
   if (key == 'l' || key == 'L') {
@@ -173,10 +173,10 @@ void keyPressed() {
 }
 
 void keyReleased() {
-  if (key == 'd' || key == 'D' || (key == CODED && keyCode == RIGHT)) {
+  if (key == 'd' || key == 'D') {
     gasPressed = false;
   }
-  if (key == 'a' || key == 'A' || (key == CODED && keyCode == LEFT)) {
+  if (key == 'a' || key == 'A') {
     brakePressed = false;
   }
   if (key == 'c' || key == 'C') {
