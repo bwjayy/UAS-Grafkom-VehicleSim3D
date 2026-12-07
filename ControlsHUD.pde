@@ -124,15 +124,14 @@ void drawStatusPanel() {
   text("FPS    : " + nf(frameRate, 1, 1), width - 182, 40);
   text("Lampu  : " + (headLightOn ? "ON" : "OFF"), width - 182, 60);
 
-  String camLabel = (cameraMode == 0) ? "Samping" : "Belakang";
-  text("Kamera : " + camLabel, width - 182, 80);
+  text("Kamera : " + getCameraLabel(), width - 182, 80);
 }
 
 void drawControlBar() {
   btnY = height - 60;
   boolean canDrive = fuel > 0;
   String lightLabel = "[L] Lampu: " + (headLightOn ? "ON" : "OFF");
-  String camLabel = "[C] Kamera: " + ((cameraMode == 0) ? "Samping" : "Belakang");
+  String camLabel = "[C] Kamera: " + getCameraLabel();
 
   drawHudButton(btnBrakeX, btnY, btnBrakeW, btnH, "[A] Rem", brakePressed && canDrive, canDrive);
   drawHudButton(btnGasX, btnY, btnGasW, btnH, "[D] Gas", gasPressed && canDrive, canDrive);
@@ -186,6 +185,15 @@ void drawHudButton(float x, float y, float w, float h, String label, boolean act
   text(label, x + w * 0.5, y + h * 0.5 + 5);
 }
 
+String getCameraLabel() {
+  if (cameraMode == 1) {
+    return "Samping";
+  } else if (cameraMode == 2) {
+    return "Atas";
+  }
+  return "Belakang";
+}
+
 boolean isMouseOver(float x, float y, float w, float h) {
   return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
 }
@@ -201,7 +209,7 @@ void keyPressed() {
     headLightOn = !headLightOn;
   }
   if (key == 'c' || key == 'C') {
-    cameraMode = (cameraMode + 1) % 2;
+    cameraMode = (cameraMode + 1) % NUM_CAMERA_MODES;
   }
   if (key == 'r' || key == 'R') {
     resetSimulation();
@@ -230,7 +238,7 @@ void mousePressed() {
   } else if (isMouseOver(btnLightX, btnY, btnLightW, btnH)) {
     headLightOn = !headLightOn;
   } else if (isMouseOver(btnCamX, btnY, btnCamW, btnH)) {
-    cameraMode = (cameraMode + 1) % 2;
+    cameraMode = (cameraMode + 1) % NUM_CAMERA_MODES;
   } else if (isMouseOver(btnResetX, btnY, btnResetW, btnH)) {
     resetSimulation();
   }
@@ -253,4 +261,5 @@ void resetSimulation() {
   mouseBrake = false;
   gasPressed = false;
   brakePressed = false;
+  resetCamera();
 }

@@ -8,7 +8,7 @@ float distanceTraveled = 0;     // Total jarak tempuh
 float fuel = 100.0;             // Sisa bahan bakar (0 - 100%)
 
 boolean headLightOn = true;     // Status lampu depan mobil
-int cameraMode = 0;             // 0 = Kamera Samping, 1 = Kamera Belakang/Bebas
+int cameraMode = 0;             // 0 = Kamera Belakang, 1 = Kamera Samping, 2 = Kamera Atas
 
 // Status tombol tahan (untuk gas & rem yang mulus)
 boolean gasPressed = false;
@@ -24,6 +24,7 @@ void setup() {
   
   initTerrain();   // Memuat tekstur lintasan (Anggota 2)
   initVehicle();   // Memuat model/PShape mobil (Anggota 1)
+  setupLighting(); // Menyiapkan kamera dan pencahayaan (Anggota 3)
   
   lastTime = millis();
 }
@@ -34,16 +35,18 @@ void draw() {
   dt = min((now - lastTime) / 1000.0, 0.05);
   lastTime = now;
 
-  background(135, 190, 235); // Warna langit default
+  drawSky();       // Latar langit siang-malam (Anggota 3)
 
   // 2. Update logika simulasi & input (Anggota 4)
   updateSimulation(dt);
 
   // 3. Atur kamera & pencahayaan 3D (Anggota 3)
-  setupCameraAndLights();
+  applyCamera();
+  applyLights();
 
   // 4. Render lintasan bukit & lingkungan (Anggota 2 & 3)
   renderTerrain();
+  drawEnvironment();
 
   // 5. Render kendaraan 3D hierarkis (Anggota 1)
   renderVehicle();
