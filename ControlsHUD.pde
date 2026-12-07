@@ -67,7 +67,6 @@ void drawTelemetryPanel() {
   }
   text("Bensin    : " + nf(fuel, 1, 0) + "%" + fuelStatus, 30, 90);
 
-  // Bar bensin
   fill(34, 41, 52);
   rect(30, 102, 248, 14);
 
