@@ -1,27 +1,7 @@
-// Input dipisah agar keyboard dan mouse tidak saling menimpa state pedal.
-boolean keyGas = false;
-boolean keyBrake = false;
-boolean mouseGas = false;
-boolean mouseBrake = false;
-
-// Posisi dan ukuran tombol HUD bagian bawah.
-float btnY = 540;
-float btnH = 44;
-float btnBrakeX = 16;
-float btnBrakeW = 104;
-float btnGasX = 128;
-float btnGasW = 104;
-float btnLightX = 240;
-float btnLightW = 152;
-float btnCamX = 400;
-float btnCamW = 208;
-float btnResetX = 616;
-float btnResetW = 104;
+boolean cameraPressed = false;
+boolean resetPressed = false;
 
 void updateSimulation(float dt) {
-  gasPressed = keyGas || mouseGas;
-  brakePressed = keyBrake || mouseBrake;
-
   float acceleration = 450.0;
   float maxSpeed = 500.0;
 
@@ -32,7 +12,7 @@ void updateSimulation(float dt) {
     carSpeed = max(carSpeed - acceleration * dt, -maxSpeed * 0.5);
     fuel = max(0, fuel - 2.0 * dt);
   } else {
-    // Perlambatan alami saat pedal dilepas atau bensin habis.
+    // Perlambatan saat pedal dilepas atau bensin habis
     carSpeed *= pow(0.25, dt);
     if (abs(carSpeed) < 2) {
       carSpeed = 0;
@@ -41,8 +21,7 @@ void updateSimulation(float dt) {
 
   float dx = carSpeed * dt;
   carX += dx;
-  distanceTraveled += abs(dx) * 0.05;
-  // 20.0 adalah asumsi jari-jari roda dalam pixel.
+  distanceTraveled = max(distanceTraveled, carX * 0.05);
   wheelAngle += dx / 20.0;
 }
 
@@ -63,7 +42,7 @@ void renderHUD() {
 void drawTelemetryPanel() {
   noStroke();
   fill(18, 22, 28, 220);
-  rect(16, 16, 276, 134, 8);
+  rect(16, 16, 276, 134);
 
   textAlign(LEFT);
   fill(255);
@@ -79,8 +58,6 @@ void drawTelemetryPanel() {
   String fuelStatus = "";
   if (fuel <= 0) {
     fuelStatus = " (HABIS)";
-  } else if (fuel <= 20) {
-    fuelStatus = " (RENDAH)";
   }
 
   if (fuel <= 20) {
@@ -90,18 +67,20 @@ void drawTelemetryPanel() {
   }
   text("Bensin    : " + nf(fuel, 1, 0) + "%" + fuelStatus, 30, 90);
 
-  // Bar bensin memakai warna trek gelap agar kontras indikator tetap jelas.
+  // Bar bensin
   fill(34, 41, 52);
-  rect(30, 102, 248, 14, 4);
+  rect(30, 102, 248, 14);
 
   float fuelWidth = map(constrain(fuel, 0, 100), 0, 100, 0, 248);
-  if (fuel <= 20) {
-    fill(255, 138, 138);
+  if (fuel > 50) {
+    fill(74, 222, 128);
+  } else if (fuel > 20) {
+    fill(250, 204, 21);
   } else {
-    fill(245, 166, 35);
+    fill(255, 107, 107);
   }
   if (fuelWidth > 0) {
-    rect(30, 102, fuelWidth, 14, 4);
+    rect(30, 102, fuelWidth, 14);
   }
 
   fill(214, 220, 229);
@@ -109,68 +88,48 @@ void drawTelemetryPanel() {
   if (fuel <= 0) {
     text("Bensin habis. Tekan R untuk isi ulang.", 30, 136);
   } else {
-    text("Gunakan keyboard atau klik tombol bawah.", 30, 136);
+    text("Gunakan tombol keyboard di bawah.", 30, 136);
   }
 }
 
 void drawStatusPanel() {
   noStroke();
   fill(18, 22, 28, 220);
-  rect(width - 196, 16, 180, 74, 8);
+  rect(width - 196, 16, 180, 60);
 
   textAlign(LEFT);
   fill(255);
   textSize(14);
   text("FPS    : " + nf(frameRate, 1, 1), width - 182, 40);
   text("Lampu  : " + (headLightOn ? "ON" : "OFF"), width - 182, 60);
-
-  text("Kamera : " + getCameraLabel(), width - 182, 80);
 }
 
 void drawControlBar() {
-  btnY = height - 60;
+  float y = height - 60;
+  float h = 44;
   boolean canDrive = fuel > 0;
   String lightLabel = "[L] Lampu: " + (headLightOn ? "ON" : "OFF");
   String camLabel = "[C] Kamera: " + getCameraLabel();
 
-  drawHudButton(btnBrakeX, btnY, btnBrakeW, btnH, "[A] Rem", brakePressed && canDrive, canDrive);
-  drawHudButton(btnGasX, btnY, btnGasW, btnH, "[D] Gas", gasPressed && canDrive, canDrive);
-  drawHudButton(btnLightX, btnY, btnLightW, btnH, lightLabel, headLightOn, true);
-  drawHudButton(btnCamX, btnY, btnCamW, btnH, camLabel, false, true);
-  drawHudButton(btnResetX, btnY, btnResetW, btnH, "[R] Reset", false, true);
-
-  boolean overAnyEnabled =
-    (canDrive && isMouseOver(btnBrakeX, btnY, btnBrakeW, btnH)) ||
-    (canDrive && isMouseOver(btnGasX, btnY, btnGasW, btnH)) ||
-    isMouseOver(btnLightX, btnY, btnLightW, btnH) ||
-    isMouseOver(btnCamX, btnY, btnCamW, btnH) ||
-    isMouseOver(btnResetX, btnY, btnResetW, btnH);
-
-  if (overAnyEnabled) {
-    cursor(HAND);
-  } else {
-    cursor(ARROW);
-  }
+  drawControlItem(16, y, 104, h, "[A] Rem", brakePressed && canDrive, canDrive);
+  drawControlItem(128, y, 104, h, "[D] Gas", gasPressed && canDrive, canDrive);
+  drawControlItem(240, y, 152, h, lightLabel, headLightOn, true);
+  drawControlItem(400, y, 208, h, camLabel, cameraPressed, true);
+  drawControlItem(616, y, 104, h, "[R] Reset", resetPressed, true);
 }
 
-void drawHudButton(float x, float y, float w, float h, String label, boolean active, boolean enabled) {
-  boolean hovered = isMouseOver(x, y, w, h);
-
-  strokeWeight(1.5);
+void drawControlItem(float x, float y, float w, float h, String label, boolean active, boolean enabled) {
   if (!enabled) {
     fill(34, 41, 52, 210);
-    stroke(90, 100, 115);
+    noStroke();
   } else if (active) {
     fill(245, 166, 35);
-    stroke(255, 224, 160);
-  } else if (hovered) {
-    fill(50, 60, 74, 235);
-    stroke(214, 220, 229);
+    noStroke();
   } else {
     fill(34, 41, 52, 225);
-    stroke(125, 140, 160);
+    noStroke();
   }
-  rect(x, y, w, h, 6);
+  rect(x, y, w, h);
 
   if (!enabled) {
     fill(176, 186, 201);
@@ -194,59 +153,39 @@ String getCameraLabel() {
   return "Belakang";
 }
 
-boolean isMouseOver(float x, float y, float w, float h) {
-  return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-}
-
 void keyPressed() {
   if (key == 'd' || key == 'D' || (key == CODED && keyCode == RIGHT)) {
-    keyGas = true;
+    gasPressed = true;
   }
   if (key == 'a' || key == 'A' || (key == CODED && keyCode == LEFT)) {
-    keyBrake = true;
+    brakePressed = true;
   }
   if (key == 'l' || key == 'L') {
     headLightOn = !headLightOn;
   }
   if (key == 'c' || key == 'C') {
+    cameraPressed = true;
     cameraMode = (cameraMode + 1) % NUM_CAMERA_MODES;
   }
   if (key == 'r' || key == 'R') {
+    resetPressed = true;
     resetSimulation();
   }
 }
 
 void keyReleased() {
   if (key == 'd' || key == 'D' || (key == CODED && keyCode == RIGHT)) {
-    keyGas = false;
+    gasPressed = false;
   }
   if (key == 'a' || key == 'A' || (key == CODED && keyCode == LEFT)) {
-    keyBrake = false;
+    brakePressed = false;
   }
-}
-
-void mousePressed() {
-  if (mouseButton != LEFT) {
-    return;
+  if (key == 'c' || key == 'C') {
+    cameraPressed = false;
   }
-
-  btnY = height - 60;
-  if (fuel > 0 && isMouseOver(btnBrakeX, btnY, btnBrakeW, btnH)) {
-    mouseBrake = true;
-  } else if (fuel > 0 && isMouseOver(btnGasX, btnY, btnGasW, btnH)) {
-    mouseGas = true;
-  } else if (isMouseOver(btnLightX, btnY, btnLightW, btnH)) {
-    headLightOn = !headLightOn;
-  } else if (isMouseOver(btnCamX, btnY, btnCamW, btnH)) {
-    cameraMode = (cameraMode + 1) % NUM_CAMERA_MODES;
-  } else if (isMouseOver(btnResetX, btnY, btnResetW, btnH)) {
-    resetSimulation();
+  if (key == 'r' || key == 'R') {
+    resetPressed = false;
   }
-}
-
-void mouseReleased() {
-  mouseGas = false;
-  mouseBrake = false;
 }
 
 void resetSimulation() {
@@ -255,10 +194,6 @@ void resetSimulation() {
   wheelAngle = 0;
   distanceTraveled = 0;
   fuel = 100.0;
-  keyGas = false;
-  keyBrake = false;
-  mouseGas = false;
-  mouseBrake = false;
   gasPressed = false;
   brakePressed = false;
   resetCamera();
