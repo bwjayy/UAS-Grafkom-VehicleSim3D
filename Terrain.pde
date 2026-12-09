@@ -3,7 +3,7 @@ PImage trackTexture;
 float trackStepX = 25.0;
 float trackHalfWidth = 110.0;
 float trackDepthThick = 160.0;  // Tebal dinding bawah agar tanah tidak tampak melayang.
-float renderBackX = 600.0;
+float renderBackX = 1200.0;
 float renderAheadX = 1800.0;
 
 float baseGroundY = 100.0;
@@ -55,7 +55,7 @@ void renderTerrain() {
   }
   endShape();
 
-  // Dinding samping (-Z) agar bukit terlihat tebal dari kamera samping.
+  // Tutup sisi dan bagian bawah agar lintasan menjadi massa yang utuh.
   beginShape(QUAD_STRIP);
   if (trackTexture != null) {
     texture(trackTexture);
@@ -68,6 +68,50 @@ void renderTerrain() {
     vertex(x, yTop, -trackHalfWidth, u, 0.0);
     vertex(x, yBot, -trackHalfWidth, u, 1.0);
   }
+  endShape();
+
+  beginShape(QUAD_STRIP);
+  if (trackTexture != null) {
+    texture(trackTexture);
+  }
+  for (float x = startX; x <= endX; x += trackStepX) {
+    float yTop = getGroundY(x);
+    float yBot = yTop + trackDepthThick;
+    float u = x * uvRepeatX;
+
+    vertex(x, yBot, trackHalfWidth, u, 1.0);
+    vertex(x, yTop, trackHalfWidth, u, 0.0);
+  }
+  endShape();
+
+  beginShape(QUAD_STRIP);
+  if (trackTexture != null) {
+    texture(trackTexture);
+  }
+  for (float x = startX; x <= endX; x += trackStepX) {
+    float yBot = getGroundY(x) + trackDepthThick;
+    float u = x * uvRepeatX;
+
+    vertex(x, yBot, trackHalfWidth, u, 1.0);
+    vertex(x, yBot, -trackHalfWidth, u, 0.0);
+  }
+  endShape();
+
+  beginShape(QUADS);
+  if (trackTexture != null) {
+    texture(trackTexture);
+  }
+  float startY = getGroundY(startX);
+  vertex(startX, startY, -trackHalfWidth, 0.0, 0.0);
+  vertex(startX, startY, trackHalfWidth, 0.0, 1.0);
+  vertex(startX, startY + trackDepthThick, trackHalfWidth, 1.0, 1.0);
+  vertex(startX, startY + trackDepthThick, -trackHalfWidth, 1.0, 0.0);
+
+  float endY = getGroundY(endX);
+  vertex(endX, endY, trackHalfWidth, 0.0, 0.0);
+  vertex(endX, endY, -trackHalfWidth, 0.0, 1.0);
+  vertex(endX, endY + trackDepthThick, -trackHalfWidth, 1.0, 1.0);
+  vertex(endX, endY + trackDepthThick, trackHalfWidth, 1.0, 0.0);
   endShape();
 
   popStyle();
